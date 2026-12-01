@@ -42,25 +42,17 @@ def verify_password(password, hashed_password):
 
 def get_me_admin(token: str = Depends(oauth2_scheme)) -> AdminDTO:
     if not token:
-        raise BaseApiError(
-            status_code=401, error="TOKEN_NOT_PROVIDED", message="Token not provided", detail={"token": token}
-        )
+        raise BaseApiError(status_code=401, error="TOKEN_NOT_PROVIDED", message="Token not provided")
     try:
         payload = jwt.decode(token=token, key=KEY, algorithms=[ALGORITHM])
 
     except jose.ExpiredSignatureError:
-        raise BaseApiError(
-            status_code=401, error="TOKEN_EXPIRED", message="Token has expired", detail={"token": token}
-        )
+        raise BaseApiError(status_code=401, error="TOKEN_EXPIRED", message="Token has expired")
 
     except Exception as e:
-        raise BaseApiError(
-            status_code=401, error="INVALID_TOKEN", message="Invalid token", detail={"error": str(e), "token": token}
-        )
+        raise BaseApiError(status_code=401, error="INVALID_TOKEN", message="Invalid token", detail={"error": str(e)})
 
     if payload.get("exp") and payload["exp"] < datetime.timestamp(utcnow()):
-        raise BaseApiError(
-            status_code=401, error="TOKEN_EXPIRED", message="Token has expired", detail={"token": token}
-        )
+        raise BaseApiError(status_code=401, error="TOKEN_EXPIRED", message="Token has expired")
 
     return AdminDTO(**payload)

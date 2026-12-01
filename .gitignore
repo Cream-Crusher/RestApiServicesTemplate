@@ -10,3 +10,9 @@ volumes
 .DS_Store
 .run
 .gitlab-ci.yml
+
+architecture.md
+architecture_bot.md
+architecture_infrastructure.md
+architecture_rest.md
+AGENTS.md
