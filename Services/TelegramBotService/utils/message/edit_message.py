@@ -5,7 +5,7 @@ from aiogram.exceptions import TelegramRetryAfter
 from aiogram.types.message import Message
 
 from Infrastructure.PostHog.PosthogManager import posthog_manager
-from Services.TelegramBotService.get_bot import get_bot
+from Services.TelegramBotService.get_bot import get_tg_bot
 
 lim = anyio.CapacityLimiter(2)
 
@@ -14,7 +14,7 @@ async def edit_message(user_id: int, message_id: int, text: str, **kw: Any) -> N
     async with lim:
         for i in range(4):
             try:
-                msg: Message | bool = await get_bot().edit_message_text(
+                msg: Message | bool = await get_tg_bot().edit_message_text(
                     text,
                     chat_id=user_id,
                     message_id=message_id,

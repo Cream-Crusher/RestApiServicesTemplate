@@ -28,12 +28,7 @@ def init_data_dependency(
 
         return safe_parse_webapp_init_data(token=config.bot_config.token, init_data=auth)
     except ValueError:
-        raise BaseApiError(
-            status_code=403,
-            error="INVALID_INITDATA",
-            message="Invalid init data signature",
-            detail={"init_data": auth},
-        )
+        raise BaseApiError(status_code=403, error="INVALID_INITDATA", message="Invalid init data signature")
 
 
 def get_me_telegram(

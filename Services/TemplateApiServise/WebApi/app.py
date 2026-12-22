@@ -1,15 +1,13 @@
-from contextlib import asynccontextmanager
 from typing import Literal
 
 import uvicorn
 from fastapi import APIRouter, FastAPI
 from fastapi.middleware.cors import CORSMiddleware
-from loguru import logger
 from sqlalchemy.exc import IntegrityError
 from starlette_context import middleware, plugins
 
 from config import EnvironmentEnum, config
-from Services.TelegramBotService.get_bot import get_bot
+from Infrastructure.Redis.RateLimit import RateLimitError
 from Services.TemplateApiServise.Application.common.exceptions.BaseApiError import BaseApiError
 from Services.TemplateApiServise.Application.common.exceptions.BaseApiErrorHandler import base_api_error_handler
 from Services.TemplateApiServise.Application.common.exceptions.IntegrityErrorExceptionHandler import (
@@ -21,36 +19,34 @@ from Services.TemplateApiServise.Application.common.exceptions.ModelNotFound imp
 from Services.TemplateApiServise.Application.common.exceptions.ModelNotFoundHandler import (
     model_not_found_error_handler,
 )
-from Services.TemplateApiServise.Application.common.exceptions.RateLimitError import RateLimitError
 from Services.TemplateApiServise.Application.common.exceptions.RateLimitErrorHandler import rate_limit_error_handler
 from Services.TemplateApiServise.WebApi.Controllers.AdminController import admins_router
 from Services.TemplateApiServise.WebApi.Controllers.S3Controller import simple_storage_service_router
 from Services.TemplateApiServise.WebApi.Controllers.UserController import users_router
 
-
-@asynccontextmanager
-async def lifespan(app: FastAPI):
-    bot_setup_done = False
-    if not bot_setup_done:
-        bot = get_bot()
-        if config.app_config.environment != EnvironmentEnum.LOCAL:
-            await bot.set_webhook(
-                f"{config.web_config.http_scheme}"
-                f"{config.web_config.http_domain}"
-                f"/bot/"
-                f"{config.bot_config.webhook_path}"
-            )
-            logger.info("Bot started")
-        bot_setup_done = True
-
-    yield
+# @asynccontextmanager
+# async def lifespan(app: FastAPI):
+#     bot_setup_done = False
+#     if not bot_setup_done:
+#         bot = get_tg_bot()
+#         if config.app_config.environment != EnvironmentEnum.LOCAL:
+#             await bot.set_webhook(
+#                 f"{config.web_config.http_scheme}"
+#                 f"{config.web_config.http_domain}"
+#                 f"/bot/"
+#                 f"{config.bot_config.webhook_path}"
+#             )
+#             logger.info("Bot started")
+#         bot_setup_done = True
+#
+#     yield
 
 
 # add FastApi
 if config.app_config.environment == EnvironmentEnum.PROD:
-    app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None, lifespan=lifespan)
+    app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
 else:
-    app = FastAPI(docs_url="/swagger", redoc_url=None, lifespan=lifespan)
+    app = FastAPI(docs_url="/swagger", redoc_url=None)
 
 
 app.add_middleware(

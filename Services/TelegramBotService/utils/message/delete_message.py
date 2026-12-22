@@ -4,7 +4,7 @@ import anyio
 from aiogram.exceptions import TelegramRetryAfter
 
 from Infrastructure.PostHog.PosthogManager import posthog_manager
-from Services.TelegramBotService.get_bot import get_bot
+from Services.TelegramBotService.get_bot import get_tg_bot
 
 lim = anyio.CapacityLimiter(2)
 
@@ -13,7 +13,7 @@ async def delete_message(user_id: int, message_id: int, **kw: Any) -> None | boo
     async with lim:
         for i in range(4):
             try:
-                msg: bool = await get_bot().delete_message(
+                msg: bool = await get_tg_bot().delete_message(
                     chat_id=user_id,
                     message_id=message_id,
                     **kw,

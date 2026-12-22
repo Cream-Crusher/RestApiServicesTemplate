@@ -11,5 +11,8 @@ async def setup_scheduler() -> None:  # NOSONAR
     #     trigger='cron',
     #     day=1
     # )
-    scheduler.start()
-    logger.info("Scheduler started")
+    if any(scheduler.get_jobs()):
+        scheduler.start()
+        logger.info("Scheduler started")
+    else:
+        logger.warning("Scheduler not started")

@@ -14,7 +14,7 @@ from Services.TelegramBotService.handlers.users.routers import flow_start
 
 
 @cache
-def get_dispatcher() -> Dispatcher:
+def get_tg_dispatcher() -> Dispatcher:
     redis: Redis | None = async_redis_client if config.redis_config.host else None
     storage: BaseStorage = MemoryStorage() if redis is None else RedisStorage(redis=redis)
 

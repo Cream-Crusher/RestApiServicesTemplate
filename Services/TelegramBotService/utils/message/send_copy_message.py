@@ -5,7 +5,7 @@ from aiogram.exceptions import TelegramRetryAfter
 from aiogram.types import MessageId
 
 from Infrastructure.PostHog.PosthogManager import posthog_manager
-from Services.TelegramBotService.get_bot import get_bot
+from Services.TelegramBotService.get_bot import get_tg_bot
 
 lim = anyio.CapacityLimiter(5)
 
@@ -14,7 +14,7 @@ async def send_copy_message(user_id: int, msg_id: int, msg_chat: int, **kw: Any)
     async with lim:
         for i in range(4):
             try:
-                msg: MessageId = await get_bot().copy_message(
+                msg: MessageId = await get_tg_bot().copy_message(
                     user_id,
                     message_id=msg_id,
                     from_chat_id=msg_chat,

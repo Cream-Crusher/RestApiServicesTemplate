@@ -8,7 +8,7 @@ from config import config
 from Infrastructure.Argparse.setup_argparse import setup_argparse
 from Infrastructure.Logging.logger import setup_logging
 from Infrastructure.Scheduler.scheduler import setup_scheduler
-from Services.TelegramBotService.start_polling_bot import start_polling_bot
+from Services.TelegramBotService.start_polling_bot import start_tg_polling_bot
 from Services.TemplateApiServise.WebApi.app import uvicorn_server
 
 
@@ -26,8 +26,8 @@ async def start_web(task_group: TaskGroup) -> None:
 async def run_services() -> None:
     setup_logging(config.app_config.log_level)
     parsed_args = setup_argparse()
-    if not parsed_args.server and not parsed_args.bot:
-        logger.error("Select --server or --bot. Use --help for details.")
+    if not any((parsed_args.server, parsed_args.tg_bot)):
+        logger.error("Select at least one service. Use --help for details.")
         return
 
     async with anyio.create_task_group() as task_group:
@@ -36,8 +36,8 @@ async def run_services() -> None:
         if parsed_args.server:
             task_group.start_soon(start_web, task_group)
 
-        if parsed_args.bot:
-            task_group.start_soon(start_polling_bot)
+        if parsed_args.tg_bot:
+            task_group.start_soon(start_tg_polling_bot)
 
 
 if __name__ == "__main__":

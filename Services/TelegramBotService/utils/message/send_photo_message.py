@@ -4,7 +4,7 @@ import anyio
 from aiogram.exceptions import TelegramRetryAfter
 
 from Infrastructure.PostHog.PosthogManager import posthog_manager
-from Services.TelegramBotService.get_bot import get_bot
+from Services.TelegramBotService.get_bot import get_tg_bot
 
 lim = anyio.CapacityLimiter(2)
 
@@ -15,7 +15,7 @@ async def send_photo(
     async with lim:
         for i in range(4):
             try:
-                msg = await get_bot().send_photo(
+                msg = await get_tg_bot().send_photo(
                     user_id,
                     photo=photo_url,
                     caption=text,

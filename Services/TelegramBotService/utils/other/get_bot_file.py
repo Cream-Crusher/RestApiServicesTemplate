@@ -4,14 +4,14 @@ from aiogram import Bot
 from aiogram.types.file import File
 from async_lru import alru_cache
 
-from Services.TelegramBotService.get_bot import get_bot
+from Services.TelegramBotService.get_bot import get_tg_bot
 
 
 @alru_cache
 async def get_bot_file(
     file_id: str,
 ) -> io.BytesIO:
-    bot: Bot = get_bot()
+    bot: Bot = get_tg_bot()
     object_data = io.BytesIO()
     file: File = await bot.get_file(file_id=file_id)
 

@@ -34,9 +34,6 @@ class PosthogConfig(BaseSettings):
     class Config:
         env_prefix: str = "POSTHOG_"
 
-    def __init__(self, **values: Any) -> None:
-        super().__init__(**values)
-
 
 class BotConfig(BaseSettings):
     token: str
@@ -47,9 +44,6 @@ class BotConfig(BaseSettings):
 
     class Config:
         env_prefix: str = "BOT_"
-
-    def __init__(self, **values: Any) -> None:
-        super().__init__(**values)
 
 
 class DatabaseConfig(BaseSettings):
@@ -78,9 +72,6 @@ class RedisConfig(BaseSettings):
     class Config:
         env_prefix: str = "REDIS_"
 
-    def __init__(self, **values: Any) -> None:
-        super().__init__(**values)
-
 
 class MinioConfig(BaseSettings):
     access_key: str | None = Field(alias="S3_ACCESS", default=None)
@@ -98,21 +89,15 @@ class AppConfig(BaseSettings):
     class Config:
         env_prefix: str = "APP_"
 
-    def __init__(self, **values: Any) -> None:
-        super().__init__(**values)
-
 
 class OAuth2(BaseSettings):
-    token_url: str = ""
-    scheme_name: str = ""
-    algorithm: str = ""
-    key: str = ""
+    token_url: str | None = None
+    scheme_name: str | None = None
+    algorithm: str | None = None
+    key: str | None = None
 
     class Config:
         env_prefix: str = "OAuth2_"
-
-    def __init__(self, **values: Any) -> None:
-        super().__init__(**values)
 
 
 class WebConfig(BaseSettings):
@@ -123,9 +108,6 @@ class WebConfig(BaseSettings):
 
     class Config:
         env_prefix: str = "WEB_"
-
-    def __init__(self, **values: Any) -> None:
-        super().__init__(**values)
 
 
 class Config(BaseModel):

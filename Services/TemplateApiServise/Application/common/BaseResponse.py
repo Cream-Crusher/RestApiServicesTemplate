@@ -4,5 +4,5 @@ from pydantic import BaseModel
 
 
 class BaseResponse(BaseModel):
-    status: str = "success"
-    detail: dict[str, Any] = {}
+    success: bool = True
+    detail: dict[str, Any] = list

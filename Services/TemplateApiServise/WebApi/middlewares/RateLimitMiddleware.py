@@ -19,7 +19,7 @@ class RateLimitMiddleware(BaseHTTPMiddleware):
             return JSONResponse(
                 status_code=429,
                 content={
-                    "status": "error",
+                    "success": False,
                     "error": "TOO_MANY_REQUESTS",
                     "message": f"Too Many Requests by {key}",
                     "detail": {"key": key, "rps_limit": RPS_LIMIT},

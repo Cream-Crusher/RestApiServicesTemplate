@@ -1,4 +1,4 @@
-from collections.abc import Callable
+from pydantic import BaseModel
 
 from Services.TemplateApiServise.Application.common.exceptions.ModelNotFound import ModelNotFound
 from Services.TemplateApiServise.Application.common.ModelCacheService import (
@@ -17,13 +17,13 @@ class BaseQueryService[T, I]:
         self.model: type[T] = model
         self.cache_service = cache_service
 
-    async def set_and_return[TM](self, cached_key: str, model: T, callback_dto: Callable[..., TM]) -> TM:
+    async def set_and_return[TM: BaseModel](self, cached_key: str, model: T, callback_dto: type[TM]) -> TM:
         model_dto = callback_dto.model_validate(model, from_attributes=True)
         await self.cache_service.set(cached_key, model_dto)
 
         return model_dto
 
-    async def get_by_id[TM](self, model_id: I, callback_dto: Callable[..., TM]) -> TM | None:  # type: ignore
+    async def get_by_id[TM: BaseModel](self, model_id: I, callback_dto: type[TM]) -> TM:
         cached_key = f"{self.model.__tablename__}:{model_id}"
         cached_model = await self.cache_service.get(key=cached_key, callback=callback_dto)
 
@@ -33,14 +33,14 @@ class BaseQueryService[T, I]:
         model: T = await self.model.select().where(self.model.id == model_id).one_or_raise(ModelNotFound(self.model))
         return await self.set_and_return(cached_key, model, callback_dto)
 
-    async def get_all[TM](self, callback_dto: Callable[..., TM]) -> list[TM] | None:  # type: ignore
+    async def get_all[TM: BaseModel](self, callback_dto: type[TM]) -> list[TM]:
         cached_key = f"{self.model.__tablename__}:all"
         cached_model = await self.cache_service.get(key=cached_key, callback=list[callback_dto])
 
         if cached_model:
             return cached_model
 
-        models_dto: T = (
+        models_dto: list[TM] = (
             await self.model.select()
             .where(self.model.active.is_(True))
             .all_map(lambda model: callback_dto.model_validate(model, from_attributes=True))

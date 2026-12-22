@@ -12,12 +12,9 @@ class BaseUserDTO(BaseModel):
     last_name: str | None = Field(default=None, min_length=1)
     username: str | None = Field(default=None, min_length=1)
 
-    @field_validator("last_name", mode="before")
-    def validate_last_name(self, v):
-        return v.strip() if v else None
-
-    @field_validator("username", mode="before")
-    def validate_username(self, v):
+    @field_validator("last_name", "username", mode="before")
+    @classmethod
+    def validate_optional_string(cls, v):
         return v.strip() if v else None
 
 

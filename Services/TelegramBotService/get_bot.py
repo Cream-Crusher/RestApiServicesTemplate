@@ -8,7 +8,7 @@ from config import config
 
 
 @cache
-def get_bot() -> Bot:
+def get_tg_bot() -> Bot:
     return Bot(
         config.bot_config.token,
         default=DefaultBotProperties(

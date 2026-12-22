@@ -4,7 +4,7 @@ import anyio
 from aiogram.exceptions import TelegramRetryAfter
 
 from Infrastructure.PostHog.PosthogManager import posthog_manager
-from Services.TelegramBotService.get_bot import get_bot
+from Services.TelegramBotService.get_bot import get_tg_bot
 
 lim = anyio.CapacityLimiter(2)
 
@@ -13,7 +13,7 @@ async def send_message(user_id: int, text: str, disable_notification: bool = Fal
     async with lim:
         for i in range(4):
             try:
-                msg = await get_bot().send_message(
+                msg = await get_tg_bot().send_message(
                     user_id,
                     text,
                     disable_notification=disable_notification,

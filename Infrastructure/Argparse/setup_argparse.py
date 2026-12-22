@@ -10,7 +10,7 @@ def setup_argparse() -> Namespace:
         help="Run uvicorn_server servise",
     )
     parser.add_argument(
-        "--bot",
+        "--tg_bot",
         action="store_true",
         help="Run telegram_bot servise",
     )
