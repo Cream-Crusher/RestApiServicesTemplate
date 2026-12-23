@@ -33,11 +33,11 @@ async def start(
         await user_query_service.get_by_id(user_id, GetUserByIdDTO)
     except ModelNotFound:
         User(**telegram_user.model_dump()).add()
-        await posthog_manager.lead_register(
+        posthog_manager.lead_register(
             user_id=str(user_id), referral=command.args, user_data=message.chat.model_dump()  # type: ignore
         )  # type: ignore
 
-    await posthog_manager.lead_state(user_id=str(user_id), state="start")
+    posthog_manager.lead_state(user_id=str(user_id), state="start")
 
     await message.answer(
         text=StartText.start,

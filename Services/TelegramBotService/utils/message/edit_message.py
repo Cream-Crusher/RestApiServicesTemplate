@@ -20,7 +20,7 @@ async def edit_message(user_id: int, message_id: int, text: str, **kw: Any) -> N
                     message_id=message_id,
                     **kw,
                 )
-                await posthog_manager.lead_state(
+                posthog_manager.lead_state(
                     user_id=str(user_id),
                     state="broadcast_edit",
                     data={"message_id": msg.message_id},  # type: ignore
@@ -28,7 +28,7 @@ async def edit_message(user_id: int, message_id: int, text: str, **kw: Any) -> N
                 return None
             except TelegramRetryAfter as e:
                 if i == 3 or "message is not modified" in str(e) or "blocked" in str(e) or "chat not found" in str(e):
-                    await posthog_manager.lead_state(
+                    posthog_manager.lead_state(
                         user_id=str(user_id),
                         state="broadcast_edit_fail",
                         data={"error": str(e)},
@@ -40,7 +40,7 @@ async def edit_message(user_id: int, message_id: int, text: str, **kw: Any) -> N
                 await anyio.sleep(e.retry_after * 2)
             except Exception as e:
                 if i == 3 or "blocked" in str(e) or "chat not found" in str(e) or "message is not modified" in str(e):
-                    await posthog_manager.lead_state(
+                    posthog_manager.lead_state(
                         user_id=str(user_id),
                         state="broadcast_edit_fail",
                         data={"error": str(e)},

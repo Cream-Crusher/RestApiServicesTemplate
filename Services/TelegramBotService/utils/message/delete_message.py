@@ -18,7 +18,7 @@ async def delete_message(user_id: int, message_id: int, **kw: Any) -> None | boo
                     message_id=message_id,
                     **kw,
                 )
-                await posthog_manager.lead_state(
+                posthog_manager.lead_state(
                     user_id=str(user_id),
                     state="broadcast_delete",
                     data={"success": msg},  # type: ignore
@@ -26,7 +26,7 @@ async def delete_message(user_id: int, message_id: int, **kw: Any) -> None | boo
                 return None
             except TelegramRetryAfter as e:
                 if i == 3 or "message is not modified" in str(e) or "blocked" in str(e) or "chat not found" in str(e):
-                    await posthog_manager.lead_state(
+                    posthog_manager.lead_state(
                         user_id=str(user_id),
                         state="broadcast_delete_fail",
                         data={"error": str(e)},
@@ -38,7 +38,7 @@ async def delete_message(user_id: int, message_id: int, **kw: Any) -> None | boo
                 await anyio.sleep(e.retry_after * 2)
             except Exception as e:
                 if i == 3 or "blocked" in str(e) or "chat not found" in str(e) or "message is not modified" in str(e):
-                    await posthog_manager.lead_state(
+                    posthog_manager.lead_state(
                         user_id=str(user_id),
                         state="broadcast_delete_fail",
                         data={"error": str(e)},

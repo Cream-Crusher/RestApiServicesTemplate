@@ -124,7 +124,7 @@ async def send_broadcast_state_malling_tool(message: Message, state: FSMContext,
 @transaction()  # type: ignore
 async def send_broadcast_state_tool(message: Message, state: FSMContext, telegram_user: TelegramUser) -> None:
     if message.text == "yes":
-        await posthog_manager.lead_state(
+        posthog_manager.lead_state(
             user_id=str(telegram_user.id),
             state="mailing_admin",
             data=telegram_user.model_dump(),

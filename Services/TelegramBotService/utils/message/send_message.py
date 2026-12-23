@@ -19,7 +19,7 @@ async def send_message(user_id: int, text: str, disable_notification: bool = Fal
                     disable_notification=disable_notification,
                     **kw,
                 )
-                await posthog_manager.lead_state(
+                posthog_manager.lead_state(
                     user_id=str(user_id),
                     state="broadcast_sent",
                     data={"message_id": msg.message_id, "text": text},
@@ -27,7 +27,7 @@ async def send_message(user_id: int, text: str, disable_notification: bool = Fal
                 return None
             except TelegramRetryAfter as e:
                 if i == 3 or "blocked" in str(e) or "chat not found" in str(e):
-                    await posthog_manager.lead_state(
+                    posthog_manager.lead_state(
                         user_id=str(user_id),
                         state="broadcast_sent_fail",
                         data={"error": str(e)},
@@ -38,7 +38,7 @@ async def send_message(user_id: int, text: str, disable_notification: bool = Fal
                 await anyio.sleep(e.retry_after * 2)
             except Exception as e:
                 if i == 3 or "blocked" in str(e) or "chat not found" in str(e):
-                    await posthog_manager.lead_state(
+                    posthog_manager.lead_state(
                         user_id=str(user_id),
                         state="broadcast_sent_fail",
                         data={"error": str(e)},

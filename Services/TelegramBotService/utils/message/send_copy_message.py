@@ -20,7 +20,7 @@ async def send_copy_message(user_id: int, msg_id: int, msg_chat: int, **kw: Any)
                     from_chat_id=msg_chat,
                     **kw,
                 )
-                await posthog_manager.lead_state(
+                posthog_manager.lead_state(
                     user_id=str(user_id),
                     state="send_broadcast",
                     data={"message_id": msg.message_id},
@@ -29,7 +29,7 @@ async def send_copy_message(user_id: int, msg_id: int, msg_chat: int, **kw: Any)
                 return None
             except TelegramRetryAfter as e:
                 if i == 3 or "blocked" in str(e) or "chat not found" in str(e):
-                    await posthog_manager.lead_state(
+                    posthog_manager.lead_state(
                         user_id=str(user_id),
                         state="broadcast_fail",
                         data={"error": str(e)},
@@ -40,7 +40,7 @@ async def send_copy_message(user_id: int, msg_id: int, msg_chat: int, **kw: Any)
                 await anyio.sleep(e.retry_after * 2)
             except Exception as e:
                 if i == 3 or "blocked" in str(e) or "chat not found" in str(e):
-                    await posthog_manager.lead_state(
+                    posthog_manager.lead_state(
                         user_id=str(user_id),
                         state="broadcast_fail",
                         data={"error": str(e)},
