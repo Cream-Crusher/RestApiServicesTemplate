@@ -1,8 +1,7 @@
-import uuid
-
 from fastapi.security import OAuth2PasswordRequestForm
 from starlette.responses import JSONResponse
 
+from Infrastructure.PydanticCache.PydanticCacheClient import pydantic_cache
 from Services.TemplateApiServise.Application.Admins.admin_dtos import CreateAdminDTO
 from Services.TemplateApiServise.Application.auth.Oauth2Authorization import (
     AdminDTO,
@@ -10,34 +9,29 @@ from Services.TemplateApiServise.Application.auth.Oauth2Authorization import (
     hash_password,
     verify_password,
 )
-from Services.TemplateApiServise.Application.common.BaseCommandService import BaseCommandService
 from Services.TemplateApiServise.Application.common.exceptions.BaseApiError import BaseApiError
 from Services.TemplateApiServise.Application.common.exceptions.ModelNotFound import ModelNotFound
 from Services.TemplateApiServise.Domain.Admin import Admin
 
 
-class AdminCommandService(BaseCommandService[Admin, uuid.UUID]):
+class AdminCommandService:
 
-    def __init__(self):
-        super().__init__(model=Admin)
-
+    @pydantic_cache.invalidate_cache("admins:all")
     async def create_admin(self, admin: AdminDTO, create_admin_user_dto: CreateAdminDTO):
         real_admin = await Admin.select().where(Admin.id == admin.id).one_or_raise(ModelNotFound(Admin))
         if real_admin.role != "super_admin":
             raise BaseApiError(403, error="Forbidden", message=f"Admin {admin.id} is not super_admin role")
 
-        self.model(
+        Admin(
             display_name=create_admin_user_dto.display_name,
             password_hash=hash_password(create_admin_user_dto.password),
             role="admin",
         ).add()
 
-        await self.cache_service.delete(keys="admins:all")
-
     async def login(self, login: OAuth2PasswordRequestForm) -> JSONResponse:
         username, password = login.username, login.password
         real_admin: Admin = (
-            await self.model.select().where(Admin.display_name == username).one_or_raise(ModelNotFound(Admin))
+            await Admin.select().where(Admin.display_name == username).one_or_raise(ModelNotFound(Admin))
         )
 
         if not verify_password(password, real_admin.password_hash):

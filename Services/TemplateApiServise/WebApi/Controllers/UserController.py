@@ -4,7 +4,6 @@ from Services.TemplateApiServise.Application.common.BaseResponse import BaseResp
 from Services.TemplateApiServise.Application.Users.user_dtos import (
     CreateUserDTO,
     GetUserByIdDTO,
-    UpdateUserDTO,
 )
 from Services.TemplateApiServise.Application.Users.UserCommandService import (
     user_command_service,
@@ -18,16 +17,6 @@ users_router = APIRouter()
 
 
 @users_router.get(
-    path="",
-    name="get all user",
-    status_code=status.HTTP_200_OK,
-)
-@transaction()  # type: ignore
-async def get_all_user_api() -> list[GetUserByIdDTO]:
-    return await user_query_service.get_all(GetUserByIdDTO)
-
-
-@users_router.get(
     path="/{user_id}",
     name="get user by id",
     status_code=status.HTTP_200_OK,
@@ -36,7 +25,7 @@ async def get_all_user_api() -> list[GetUserByIdDTO]:
 async def get_user_by_id_api(
     user_id: int,
 ) -> GetUserByIdDTO:
-    return await user_query_service.get_by_id(user_id, GetUserByIdDTO)
+    return await user_query_service.get_by_id(user_id)
 
 
 @users_router.post(path="", name="create user", status_code=status.HTTP_201_CREATED)
@@ -46,16 +35,6 @@ async def create_user_api(
 ) -> BaseResponse:
     new_user = await user_command_service.create(new_user_dto)
     return BaseResponse(detail={"id": new_user.id})
-
-
-@users_router.put(path="/{user_id}", name="update user", status_code=status.HTTP_200_OK)
-@transaction()  # type: ignore
-async def update_user_api(
-    user_id: int,
-    update_user_dto: UpdateUserDTO,
-) -> BaseResponse:
-    await user_command_service.update(user_id, update_user_dto)
-    return BaseResponse()
 
 
 @users_router.delete(path="/{user_id}", name="delete user", status_code=status.HTTP_200_OK)

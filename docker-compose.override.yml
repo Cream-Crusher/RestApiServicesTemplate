@@ -26,16 +26,16 @@ services:
       - redis_data:/data
     command: ["redis-server", "--maxmemory-policy", "volatile-lru"]
 
-  minio:
-    env_file:
-      - .env
-    ports:
-      - "9000:9000"  # API port
-      - "10000:9001"  # console port
-    volumes:
-      - minio_data:/data
-    command: server --console-address ":9001" /data
-    restart: unless-stopped
+#  minio:
+#    env_file:
+#      - .env
+#    ports:
+#      - "9000:9000"  # API port
+#      - "10000:9001"  # console port
+#    volumes:
+#      - minio_data:/data
+#    command: server --console-address ":9001" /data
+#    restart: unless-stopped
 
 networks:
   traefik-proxy:

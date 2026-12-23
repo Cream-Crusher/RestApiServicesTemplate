@@ -49,7 +49,7 @@ class BotConfig(BaseSettings):
 class DatabaseConfig(BaseSettings):
     port: int = 5432
     host: str
-    database: str = Field(alias="POSTGRES_DATABASE")
+    database: str
     user: str
     password: str
 

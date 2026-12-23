@@ -8,11 +8,11 @@ services:
     image: redis:latest
     container_name: TEMPLATE_REDIS_DB
 
-  minio:
-    image: minio/minio
-    container_name: TEMPLATE_MINIO_S3
+#  minio:
+#    image: minio/minio
+#    container_name: TEMPLATE_MINIO_S3
 
 volumes:
   postgres_data:
   redis_data:
-  minio_data:
+#  minio_data:

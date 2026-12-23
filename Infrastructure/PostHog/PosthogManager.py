@@ -17,9 +17,7 @@ class PosthogManager:
 
         self.posthog = Posthog(token, host=host)
 
-    def lead_register(
-        self, user_id: str, referral: str = "self", user_data: dict[str, Any] | None = None
-    ) -> None:
+    def lead_register(self, user_id: str, referral: str = "self", user_data: dict[str, Any] | None = None) -> None:
         if self.posthog is None:
             return
 
